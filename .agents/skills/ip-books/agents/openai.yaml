@@ -1,0 +1,5 @@
+interface:
+  default_prompt: Используй $ip-books для задачи «Книги учёта».
+  display_name: Книги учёта
+  short_description: Подготовить КУДиР УСН, КУД по патентам и проверить первичные
+    до

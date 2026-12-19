@@ -1,0 +1,44 @@
+name: FNS change review
+on:
+  schedule:
+    - cron: '20 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: fns-review
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python law_watch.py
+      - name: Propose baseline update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -eu
+          git diff --quiet -- sources.json && exit 0
+          branch=bot/fns-review
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            git fetch origin "$branch"
+            if ! git diff --quiet FETCH_HEAD -- sources.json; then
+              echo 'Additional changes detected. Refresh the existing PR and review the sources.'
+              exit 1
+            fi
+          else
+            git switch -c "$branch"
+            git add -- sources.json
+            git -c user.name=ip-ru-bot -c user.email=bot@example.invalid commit -m "Review changed FNS publications"
+            git push origin "$branch"
+          fi
+          if [ -z "$(gh pr list --state open --head "$branch" --json number --jq '.[].number')" ]; then
+            gh pr create --draft --base "$BASE_BRANCH" --head "$branch" --title "Проверка изменений ФНС" --body "Проверьте изменённые URL в sources.json, редакции НК, даты действия и регион. Обновите правила, сроки, XSD и тесты. Запустите CI вручную, удалите ветку после слияния. Смена хеша сама по себе не подтверждает изменение закона."
+          fi

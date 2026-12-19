@@ -1,0 +1,4 @@
+interface:
+  default_prompt: Используй $ip-ledger для задачи «Журнал и выписки».
+  display_name: Журнал и выписки
+  short_description: Импортировать выписку банка, занести доход, возврат или расход,

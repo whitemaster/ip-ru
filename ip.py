@@ -1,0 +1,182 @@
+import argparse, json, csv, os
+from pathlib import Path
+from uuid import uuid4
+from datetime import date
+from decimal import Decimal as D
+from ledger import (
+    connect,
+    entries,
+    import_rows,
+    read,
+    calculate,
+    FIELDS,
+    number,
+)
+from reports import books, fields, export_xml
+from calendar_ru import generate, publish_google
+
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf8"), parse_float=D)
+
+
+def dump(data):
+    return json.dumps(data, ensure_ascii=False, default=str, indent=2)
+
+
+def write(path, data):
+    path.write_text(dump(data), encoding="utf8")
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description="ИП РФ • локальный учёт")
+    parser.add_argument(
+        "--dir",
+        type=Path,
+        default=Path.home() / ".local" / "share" / "ip-ru" / "default",
+    )
+    parser.add_argument(
+        "command",
+        choices="init demo import journal ens reconcile calculate books calendar xml usn notice finance".split(),
+    )
+    parser.add_argument("files", nargs="*", type=Path)
+    parser.add_argument("--start", type=date.fromisoformat, default=date.today())
+    parser.add_argument("--end", type=date.fromisoformat, default=date(2027, 12, 31))
+    parser.add_argument("--publish-caldav", action="store_true")
+    parser.add_argument("--publish-google", action="store_true")
+    parser.add_argument("--quarter", type=int, choices=[1, 2, 3])
+    args = parser.parse_args()
+    folder = args.dir.expanduser().resolve()
+    if folder.is_relative_to(Path(__file__).resolve().parent) or any(
+        (d / ".git").exists() for d in (folder, *folder.parents)
+    ):
+        raise ValueError("Хранилище должно быть вне Git")
+    if folder.exists() and folder.stat().st_mode & 0o077:
+        raise ValueError("Требуется отдельный закрытый каталог 0700")
+    profile = folder / "profile.json"
+    cmd = args.command
+    if cmd in ("init", "demo"):
+        folder.mkdir(exist_ok=True, parents=True)
+        if profile.exists() or (folder / "ledger.sqlite").exists():
+            raise ValueError("Профиль уже есть")
+        examples = Path(__file__).parent / "examples"
+        p = load(examples / "demo.json")
+        p["calendar_id"] = uuid4().hex
+        if cmd == "init":
+            p.update(
+                patents=[],
+                name="",
+                region="",
+                object=None,
+                rate=None,
+                employees=None,
+                vat=None,
+                full_year=None,
+                previous_sales=None,
+                previous_vat_income=None,
+            )
+        else:
+            import_rows(connect(folder), read(examples / "demo.csv"))
+        write(profile, p)
+        print(profile)
+        return
+    p = load(profile)
+    if cmd == "calendar":
+        if not date(2026, 1, 1) <= args.start <= args.end <= date(2027, 12, 31):
+            raise ValueError("Сроки проверены для 2026–2027")
+        data = generate(p, args.start, args.end, args.publish_caldav)
+        target = folder / "tax.ics"
+        target.write_bytes(data)
+        if args.publish_google:
+            publish_google(data, folder)
+        print(target, data.count(b"BEGIN:VEVENT"), "событий")
+        return
+    db = connect(folder)
+    if cmd == "import":
+        if not args.files:
+            raise ValueError("Нужна выписка")
+        import_rows(db, [row for path in args.files for row in read(path)])
+    rows = entries(db, p["year"])
+    if cmd in ("journal", "import"):
+        with (folder / "journal.csv").open(
+            "w", encoding="utf-8-sig", newline=""
+        ) as stream:
+            writer = csv.DictWriter(stream, FIELDS, delimiter=";")
+            writer.writeheader()
+            writer.writerows(rows)
+        print(
+            len(rows),
+            "операций за год, требуют разбора:",
+            sum(r["mode"] == "?" for r in rows),
+        )
+    elif cmd == "ens":
+        planned, actual = args.files
+
+        def by_key(path):
+            totals = {}
+            for line in read(path):
+                key = "/".join(line[k] for k in ("kbk", "oktmo", "period", "due"))
+                totals[key] = totals.get(key, 0) + number(line["amount"])
+            return totals
+
+        a, b = by_key(planned), by_key(actual)
+        delta = {
+            k: a.get(k, 0) - b.get(k, 0)
+            for k in sorted(a.keys() | b.keys())
+            if a.get(k, 0) != b.get(k, 0)
+        }
+        write(folder / "ens.json", delta)
+        print(dump(delta))
+    elif cmd == "reconcile":
+        expected = {r["id"]: number(r["amount"]) for r in rows}
+        actual = {}
+        for source in read(args.files[0]):
+            key = str(source["id"])
+            if key in actual:
+                raise ValueError("Дубль " + key)
+            actual[key] = number(source["amount"])
+        print(
+            dump(
+                {
+                    k: [expected.get(k), actual.get(k)]
+                    for k in sorted(actual.keys() | expected.keys())
+                    if expected.get(k) != actual.get(k)
+                }
+            )
+        )
+    elif cmd == "finance":
+        cash = number(p["opening"])
+        months = {}
+        for row in rows:
+            month = row["date"][:7]
+            value = number(row["amount"])
+            cash += value
+            months[month] = months.get(month, 0) + value
+        print(dump(dict(cash=cash, monthly_net=months)))
+    else:
+        if any(
+            p[k] is None
+            for k in ("previous_sales", "previous_vat_income", "rate", "object")
+        ):
+            raise ValueError("Заполните профиль")
+        report = calculate(p, rows)
+        write(folder / "calculation.json", report)
+        write(folder / "fields.json", fields(report))
+        if cmd in ("notice", "usn"):
+            from forms import form
+
+            if cmd == "notice" and args.quarter is None:
+                raise ValueError("Нужен --quarter 1, 2 или 3")
+            print(form(cmd, p, report, folder, args.quarter))
+        elif cmd == "books":
+            books(p, rows, report, folder / "books.xlsx")
+        elif cmd == "xml":
+            template, schema, mapping = args.files
+            export_xml(template, schema, load(mapping), fields(report), folder)
+        else:
+            print(dump(report))
+
+
+if __name__ == "__main__":
+    main()

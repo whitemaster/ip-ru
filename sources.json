@@ -1,0 +1,42 @@
+{
+  "advance_form": {
+    "sha256": "710c09a59abf428958375165f2618e3d3df8051335098d47b2f245267799328f",
+    "url": "https://www.nalog.gov.ru/rn77/about_fts/docs/12964598/"
+  },
+  "calendar": {
+    "sha256": "0afa52be1600fd6bc8ef72c8c8b1df624ee4dc9cd45cb06d0667dec5bb38ca35",
+    "url": "https://www.nalog.gov.ru/rn77/service/calendar/"
+  },
+  "insurance": {
+    "sha256": "5a27532ab2ac60799945e510956ba00a131ec7c5d2756984b7cfc88fc3dca9a0",
+    "url": "https://www.nalog.gov.ru/rn77/taxation/insprem/"
+  },
+  "notice_xsd": {
+    "sha256": "b1c409bd43a8db9f8ad446e16803bfe7fbb964fa753031666478870e6d6c9a89",
+    "url": "https://www.nalog.gov.ru/html/sites/www.new.nalog.ru/xsd/1047/UT_UVISCHSUMNAL_1_263_00_05_02_01.xsd"
+  },
+  "patent": {
+    "sha256": "fc4a94e7a0bc9762b6f4c87b0c290afda72ac275cfa171a4b1848633d8d3fc0f",
+    "url": "https://www.nalog.gov.ru/rn77/taxation/taxes/patent/"
+  },
+  "patent_form": {
+    "sha256": "7e8e933438c9564423d46d650fab5318d5ca46f47ed092a4a251cff28831ca03",
+    "url": "https://www.nalog.gov.ru/rn77/about_fts/docs/11129120/"
+  },
+  "usn": {
+    "sha256": "b7a0f8848ce24e0166e615503a890be6fb4030a251c6b06649fce47f3764dc77",
+    "url": "https://www.nalog.gov.ru/rn77/taxation/taxes/usn/"
+  },
+  "usn_form": {
+    "sha256": "d84427566e1330317718a6b0eff3a7da58ee2d70b277fbdab0fef788729faf11",
+    "url": "https://www.nalog.gov.ru/rn77/about_fts/docs/16598752/"
+  },
+  "usn_xsd": {
+    "sha256": "df903e5cf615e2b4825f1ee7fd5ce724cc34b624910f5b54dcc9d455b7c8af04",
+    "url": "https://www.nalog.gov.ru/html/sites/www.new.nalog.ru/files/about_fts/docs/xsd/NO_USN_1_030_00_05_09_01.xsd"
+  },
+  "vat": {
+    "sha256": "b15372f9ae750666490f5347cba684c6f93dec64103c5774ddeab57b0c1042d5",
+    "url": "https://www.nalog.gov.ru/rn77/taxation/taxes/nds_usn/"
+  }
+}

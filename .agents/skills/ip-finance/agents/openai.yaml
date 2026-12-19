@@ -1,0 +1,4 @@
+interface:
+  default_prompt: Используй $ip-finance для задачи «Финансы ИП».
+  display_name: Финансы ИП
+  short_description: Оценить маржу, цену проекта, свободный остаток, квартальный рез

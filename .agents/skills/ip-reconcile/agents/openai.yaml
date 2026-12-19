@@ -1,0 +1,4 @@
+interface:
+  default_prompt: Используй $ip-reconcile для задачи «Сверка учёта».
+  display_name: Сверка учёта
+  short_description: Сверить банк, ЕНС, реестр актов, УПД и первичные документы ИП.

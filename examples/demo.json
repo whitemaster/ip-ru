@@ -1,0 +1,8 @@
+{
+ "calendar_id":"sample","year":2026,"region":"00","object":"income","rate":"6",
+ "employees":false,"vat":false,"full_year":true,"previous_sales":0,"previous_vat_income":0,
+ "name":"Учебный ИП","inn":"","account":"","address":"","opening":0,
+ "patents":[{"id":"P1","code":"000000","start":"2026-01-01","end":"2026-12-31",
+ "cost":36000,"potential_period":600000,"due":["2026-03-31","2026-12-28"],"deduction":36000}],
+ "extra_used":0,"prior_extra_available":0,"prior_extra_used":0,"events":[]
+}
