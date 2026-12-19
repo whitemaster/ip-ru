@@ -30,3 +30,7 @@
 !/schemas/
 !/schemas/usn.xsd
 !/schemas/notice.xsd
+
+!/AGENTS.md
+!/patent.py
+!/test_patent.py

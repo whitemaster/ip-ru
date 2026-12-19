@@ -1,0 +1,8 @@
+interface:
+  default_prompt: Подготовь заявление на патент или уведомление об уменьшении его
+    стоимости.
+  display_name: Оформление патента
+  short_description: Подготовь заявление на патент или уведомление об уменьшении его
+    стоимости.
+policy:
+  allow_implicit_invocation: true

@@ -1,4 +1,6 @@
 interface:
-  default_prompt: Используй $ip-submit для задачи «Подача с УКЭП».
+  default_prompt: Проверь, приняла ли налоговая мой отчёт.
   display_name: Подача с УКЭП
-  short_description: Подписать и направить отчёт ИП через ЛК ФНС, получить квитанцию
+  short_description: Проверь, приняла ли налоговая мой отчёт.
+policy:
+  allow_implicit_invocation: true

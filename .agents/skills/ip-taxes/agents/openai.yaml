@@ -1,4 +1,6 @@
 interface:
-  default_prompt: Используй $ip-taxes для задачи «Налоги и взносы».
+  default_prompt: Сколько мне осталось заплатить налогов и взносов?
   display_name: Налоги и взносы
-  short_description: Рассчитать авансы, УСН, ПСН, взносы и сравнить варианты распред
+  short_description: Сколько мне осталось заплатить налогов и взносов?
+policy:
+  allow_implicit_invocation: true

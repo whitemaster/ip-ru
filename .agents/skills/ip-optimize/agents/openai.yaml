@@ -1,0 +1,6 @@
+interface:
+  default_prompt: Как выгоднее распределить взносы между УСН и патентами?
+  display_name: Налоговая оптимизация
+  short_description: Как выгоднее распределить взносы между УСН и патентами?
+policy:
+  allow_implicit_invocation: true

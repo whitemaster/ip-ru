@@ -38,7 +38,7 @@ def main():
     )
     parser.add_argument(
         "command",
-        choices="init demo import journal ens reconcile calculate books calendar xml usn notice finance".split(),
+        choices="patent reduce optimize init demo import journal ens reconcile calculate books calendar xml usn notice finance".split(),
     )
     parser.add_argument("files", nargs="*", type=Path)
     parser.add_argument("--start", type=date.fromisoformat, default=date.today())
@@ -82,6 +82,11 @@ def main():
         print(profile)
         return
     p = load(profile)
+    if cmd == "patent":
+        from patent import draft
+
+        draft(p, folder)
+        return
     if cmd == "calendar":
         if not date(2026, 1, 1) <= args.start <= args.end <= date(2027, 12, 31):
             raise ValueError("Сроки проверены для 2026–2027")
@@ -160,7 +165,17 @@ def main():
             for k in ("previous_sales", "previous_vat_income", "rate", "object")
         ):
             raise ValueError("Заполните профиль")
+        if cmd == "optimize":
+            from patent import optimize
+
+            print(dump(optimize(p, rows)))
+            return
         report = calculate(p, rows)
+        if cmd == "reduce":
+            from patent import draft
+
+            draft(p, folder, report)
+            return
         write(folder / "calculation.json", report)
         write(folder / "fields.json", fields(report))
         if cmd in ("notice", "usn"):

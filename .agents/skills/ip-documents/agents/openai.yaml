@@ -1,4 +1,6 @@
 interface:
-  default_prompt: Используй $ip-documents для задачи «Документы ИП».
+  default_prompt: Выстави счёт за разработку и подготовь акт.
   display_name: Документы ИП
-  short_description: Составить счёт, акт оказанных услуг или договор для клиента ИП.
+  short_description: Выстави счёт за разработку и подготовь акт.
+policy:
+  allow_implicit_invocation: true

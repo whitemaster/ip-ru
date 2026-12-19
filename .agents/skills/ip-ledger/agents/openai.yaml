@@ -1,4 +1,6 @@
 interface:
-  default_prompt: Используй $ip-ledger для задачи «Журнал и выписки».
+  default_prompt: Начни вести учёт моего ИП. Разнеси выписку по патентам и УСН.
   display_name: Журнал и выписки
-  short_description: Импортировать выписку банка, занести доход, возврат или расход,
+  short_description: Начни вести учёт моего ИП. Разнеси выписку по патентам и УСН.
+policy:
+  allow_implicit_invocation: true

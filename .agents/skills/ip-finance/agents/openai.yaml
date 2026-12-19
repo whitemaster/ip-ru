@@ -1,4 +1,6 @@
 interface:
-  default_prompt: Используй $ip-finance для задачи «Финансы ИП».
+  default_prompt: Сколько денег я могу потратить после уплаты налогов?
   display_name: Финансы ИП
-  short_description: Оценить маржу, цену проекта, свободный остаток, квартальный рез
+  short_description: Сколько денег я могу потратить после уплаты налогов?
+policy:
+  allow_implicit_invocation: true

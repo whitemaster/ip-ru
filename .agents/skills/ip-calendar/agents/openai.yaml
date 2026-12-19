@@ -1,5 +1,6 @@
 interface:
-  default_prompt: Используй $ip-calendar для задачи «Календарь ИП».
+  default_prompt: Напомни о ближайших налоговых платежах.
   display_name: Календарь ИП
-  short_description: Сформировать налоговый календарь ICS и добавить напоминания в
-    Я
+  short_description: Напомни о ближайших налоговых платежах.
+policy:
+  allow_implicit_invocation: true

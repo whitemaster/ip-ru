@@ -8,7 +8,7 @@ def git(*args):
 
 
 allowed = set(
-    "schemas/usn.xsd schemas/notice.xsd README.md LICENSE .gitignore requirements.txt sources.json ip.py forms.py reports.py ledger.py calendar_ru.py test_ip.py law_watch.py guard.py examples/demo.csv examples/demo.json .github/workflows/check.yml .github/workflows/law.yml .githooks/pre-commit".split()
+    "AGENTS.md patent.py test_patent.py schemas/usn.xsd schemas/notice.xsd README.md LICENSE .gitignore requirements.txt sources.json ip.py forms.py reports.py ledger.py calendar_ru.py test_ip.py law_watch.py guard.py examples/demo.csv examples/demo.json .github/workflows/check.yml .github/workflows/law.yml .githooks/pre-commit".split()
 )
 pattern = re.compile(
     r"(?<![\da-fA-F])(?:\d{10}|\d{12}|\d{15}|\d{20}|\+7[\d ()-]{10,17})(?![\da-fA-F])|[a-zA-Z0-9_.+-]+@[\w.-]+\.\w+|-----BE[G]IN .*PRIVATE KEY|gh[pousr]_[a-zA-Z0-9]{20,}"

@@ -1,5 +1,6 @@
 interface:
-  default_prompt: Используй $ip-reports для задачи «Декларации и уведомления».
+  default_prompt: Подготовь декларацию за год и проверь авансы.
   display_name: Декларации и уведомления
-  short_description: Сформировать XML декларации УСН, уведомление КНД 1110355 или
-    ум
+  short_description: Подготовь декларацию за год и проверь авансы.
+policy:
+  allow_implicit_invocation: true
