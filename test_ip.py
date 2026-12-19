@@ -129,8 +129,7 @@ class Demo(unittest.TestCase):
 
 
 class Formats(unittest.TestCase):
-    @unittest.skipUnless(__import__("os").getenv("FNS_TEST"), "Live FNS")
-    def test_live(self):
+    def test_official_schemas(self):
         from forms import form
 
         with TemporaryDirectory() as tmp:

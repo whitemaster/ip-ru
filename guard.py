@@ -8,7 +8,7 @@ def git(*args):
 
 
 allowed = set(
-    "README.md LICENSE .gitignore requirements.txt sources.json ip.py forms.py reports.py ledger.py calendar_ru.py test_ip.py law_watch.py guard.py examples/demo.csv examples/demo.json .github/workflows/check.yml .github/workflows/law.yml .githooks/pre-commit".split()
+    "schemas/usn.xsd schemas/notice.xsd README.md LICENSE .gitignore requirements.txt sources.json ip.py forms.py reports.py ledger.py calendar_ru.py test_ip.py law_watch.py guard.py examples/demo.csv examples/demo.json .github/workflows/check.yml .github/workflows/law.yml .githooks/pre-commit".split()
 )
 pattern = re.compile(
     r"(?<![\da-fA-F])(?:\d{10}|\d{12}|\d{15}|\d{20}|\+7[\d ()-]{10,17})(?![\da-fA-F])|[a-zA-Z0-9_.+-]+@[\w.-]+\.\w+|-----BE[G]IN .*PRIVATE KEY|gh[pousr]_[a-zA-Z0-9]{20,}"
@@ -24,6 +24,12 @@ for path in git("ls-files", "-z").decode().split("\0"):
         raise SystemExit("Запрещены ссылки")
     content = git("show", ":" + path).decode()
     for found in pattern.finditer(content):
+        if (path.startswith("schemas/") or path=="guard.py") and found.group() in {
+            "0400400007",
+            "0400300003",
+            "0400300001",
+        }:
+            continue
         if found.group() not in {
             "18210501011011000110",
             "18210501021011000110",

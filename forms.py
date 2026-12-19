@@ -3,18 +3,18 @@ from uuid import uuid4
 from lxml import etree as xml
 from ledger import rub, number
 from hashlib import sha256
-import requests
+from pathlib import Path
 
 SCHEMAS = {
     "usn": (
         "files/about_fts/docs/xsd/NO_USN_1_030_00_05_09_01.xsd",
-        "df903e5cf615e2b4825f1ee7fd5ce724cc34b624910f5b54dcc9d455b7c8af04",
+        "347cd22afc402ab9b213a876fa3c311a0cb70335f5c42909280d044a196d7a43",
         "5.09",
         "1152017",
     ),
     "notice": (
         "xsd/1047/UT_UVISCHSUMNAL_1_263_00_05_02_01.xsd",
-        "b1c409bd43a8db9f8ad446e16803bfe7fbb964fa753031666478870e6d6c9a89",
+        "bc6b9216a1d69178e698cb9ef0af93cbacd9b4ad86fce60f88ea332b965f58d0",
         "5.02",
         "1110355",
     ),
@@ -22,16 +22,9 @@ SCHEMAS = {
 BASE = "https://www.nalog.gov.ru/html/sites/www.new.nalog.ru/"
 
 
-def schema_for(kind, folder):
-    path, digest, *_ = SCHEMAS[kind]
-    file = folder / path.split("/")[-1]
-    if not file.exists():
-        response = requests.get(BASE + path, timeout=20)
-        response.raise_for_status()
-        if sha256(response.content).hexdigest() != digest:
-            raise ValueError("Сверить новую версию XSD")
-        file.write_bytes(response.content)
-    raw = file.read_bytes()
+def schema_for(kind):
+    digest = SCHEMAS[kind][1]
+    raw = (Path(__file__).parent / "schemas" / (kind + ".xsd")).read_bytes()
     if sha256(raw).hexdigest() != digest:
         raise ValueError("Неверная контрольная сумма XSD")
     return xml.XMLSchema(xml.fromstring(raw))
@@ -151,7 +144,7 @@ def form(kind, p, r, folder, quarter=1):
             НомерМесКварт=f"{quarter:02d}",
             Год=str(p["year"]),
         )
-    schema_for(kind, folder).assertValid(root)
+    schema_for(kind).assertValid(root)
     target = folder / (name + ".xml")
     target.write_bytes(
         xml.tostring(root, encoding="windows-1251", xml_declaration=True)

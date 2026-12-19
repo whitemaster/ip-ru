@@ -27,3 +27,6 @@
 !/.github/workflows/
 !/.github/workflows/check.yml
 !/.github/workflows/law.yml
+!/schemas/
+!/schemas/usn.xsd
+!/schemas/notice.xsd
