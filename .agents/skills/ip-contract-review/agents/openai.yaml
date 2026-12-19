@@ -1,0 +1,6 @@
+interface:
+  display_name: Проверка договоров
+  short_description: Риски для вашей стороны, правки и протокол разногласий
+  default_prompt: Проверь договор в моих интересах. Что изменить до подписания?
+policy:
+  allow_implicit_invocation: true

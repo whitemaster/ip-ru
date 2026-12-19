@@ -34,3 +34,5 @@
 !/AGENTS.md
 !/patent.py
 !/test_patent.py
+!/contract_review.py
+!/test_contract_review.py

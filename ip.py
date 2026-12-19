@@ -38,7 +38,7 @@ def main():
     )
     parser.add_argument(
         "command",
-        choices="patent reduce optimize init demo import journal ens reconcile calculate books calendar xml usn notice finance".split(),
+        choices="review patent reduce optimize init demo import journal ens reconcile calculate books calendar xml usn notice finance".split(),
     )
     parser.add_argument("files", nargs="*", type=Path)
     parser.add_argument("--start", type=date.fromisoformat, default=date.today())
@@ -46,6 +46,8 @@ def main():
     parser.add_argument("--publish-caldav", action="store_true")
     parser.add_argument("--publish-google", action="store_true")
     parser.add_argument("--quarter", type=int, choices=[1, 2, 3])
+    parser.add_argument("--role", choices=("supplier", "buyer", "unknown", "other"))
+    parser.add_argument("--goal", action="append")
     args = parser.parse_args()
     folder = args.dir.expanduser().resolve()
     if folder.is_relative_to(Path(__file__).resolve().parent) or any(
@@ -56,6 +58,11 @@ def main():
         raise ValueError("Требуется отдельный закрытый каталог 0700")
     profile = folder / "profile.json"
     cmd = args.command
+    if cmd == "review":
+        from contract_review import review
+
+        print(review(args.files, folder, args.role, args.goal))
+        return
     if cmd in ("init", "demo"):
         folder.mkdir(exist_ok=True, parents=True)
         if profile.exists() or (folder / "ledger.sqlite").exists():
