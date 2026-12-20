@@ -40,6 +40,8 @@ class FirstRun(unittest.TestCase):
         self.assertNotIn("fio.Имя", status["usn"])
         self.assertNotIn("Синтетика", self.run_command("onboard"))
         self.assertIn("ogrnip", status["patent"])
+        self.assertIn("account", status["bank"])
+        self.assertNotIn("bik", status["calculate"])
         self.assertNotIn("ogrnip", status["reduce"])
         self.assertEqual(before, self.profile.read_bytes())
 

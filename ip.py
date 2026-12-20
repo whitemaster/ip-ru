@@ -63,6 +63,7 @@ def onboarding(profile):
     return {
         "state": "existing",
         "calculate": calc,
+        "bank": missing("bik bank_name correspondent_account account"),
         "books": missing("name inn address account"),
         "usn": identity + missing("office oktmo"),
         "patent": identity + office + missing("ogrnip"),
