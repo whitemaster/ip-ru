@@ -10,6 +10,7 @@ from uuid import uuid4
 from calendar_ru import generate, publish_google
 from ledger import (
     FIELDS,
+    RULES,
     calculate,
     connect,
     entries,
@@ -32,6 +33,43 @@ def write(path, data):
     path.write_text(dump(data), encoding="utf8")
 
 
+def onboarding(profile):
+    """Return missing field names only. Never echo private profile values."""
+    if not profile.exists():
+        return {"state": "new"}
+    p = load(profile)
+    if p.get("demo") or p.get("name") == "Учебный ИП":
+        return {"state": "demo"}
+
+    def missing(keys):
+        result = []
+        for key in keys.split():
+            value = p
+            for part in key.split("."):
+                value = value.get(part) if isinstance(value, dict) else None
+            if value is None or not str(value).strip():
+                result.append(key)
+        return result
+
+    calc = missing(
+        "year region object rate employees vat full_year previous_vat_income"
+    )
+    if p.get("patents"):
+        calc += missing("previous_sales")
+    elif p.get("uses_patents") is not False:
+        calc.append("patents" if p.get("uses_patents") else "uses_patents")
+    identity = missing("inn fio.Фамилия fio.Имя")
+    office = [] if not missing("patent_office") else missing("office")
+    return {
+        "state": "existing",
+        "calculate": calc,
+        "books": missing("name inn address account"),
+        "usn": identity + missing("office oktmo"),
+        "patent": identity + office + missing("ogrnip"),
+        "reduce": identity + office,
+    }
+
+
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description="ИП РФ • локальный учёт")
@@ -42,9 +80,10 @@ def main():
     )
     parser.add_argument(
         "command",
-        choices="review patent reduce optimize init demo import journal ens reconcile calculate books calendar xml usn notice finance".split(),
+        choices="onboard review patent reduce optimize init demo import journal ens reconcile calculate books calendar xml usn notice finance".split(),
     )
     parser.add_argument("files", nargs="*", type=Path)
+    parser.add_argument("--year", type=int, choices=sorted(RULES))
     parser.add_argument("--start", type=date.fromisoformat, default=date.today())
     parser.add_argument("--end", type=date.fromisoformat, default=date(2027, 12, 31))
     parser.add_argument("--publish-caldav", action="store_true")
@@ -62,6 +101,11 @@ def main():
         raise ValueError("Требуется отдельный закрытый каталог 0700")
     profile = folder / "profile.json"
     cmd = args.command
+    if cmd == "onboard":
+        print(dump(onboarding(profile)))
+        return
+    if args.year is not None and cmd != "init":
+        parser.error("--year применяется только при создании профиля")
     if cmd == "review":
         from contract_review import review
 
@@ -76,6 +120,8 @@ def main():
         p["calendar_id"] = uuid4().hex
         if cmd == "init":
             p.update(
+                year=args.year if args.year is not None else p["year"],
+                uses_patents=None,
                 patents=[],
                 name="",
                 region="",
@@ -88,6 +134,7 @@ def main():
                 previous_vat_income=None,
             )
         else:
+            p["demo"] = True
             import_rows(connect(folder), read(examples / "demo.csv"))
         write(profile, p)
         print(profile)
