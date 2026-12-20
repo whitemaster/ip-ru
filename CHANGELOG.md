@@ -2,6 +2,8 @@
 
 ## В разработке
 
+- Windows с отдельными профилями NTFS, системным шрифтом Arial и тестами на Windows в GitHub Actions.
+
 - Первый запуск из ZIP через диалог в Codex или Claude Code.
 
 - Поддержка Claude Code и проверка совпадения инструкций с Codex.
