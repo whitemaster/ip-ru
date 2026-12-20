@@ -56,3 +56,6 @@
 
 !/storage.py
 !/.gitattributes
+
+!/bootstrap.sh
+!/bootstrap.ps1

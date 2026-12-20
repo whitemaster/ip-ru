@@ -22,8 +22,8 @@ jobs:
       - run: python -m pip install ruff==0.17.8
       - run: ruff check --isolated --select E4,E7,E9,F,I *.py
       - run: ruff format --isolated --check *.py
-      - run: python prepare.py
-      - run: PIP_NO_INDEX=1 python prepare.py
+      - run: sh bootstrap.sh --standalone
+      - run: PIP_NO_INDEX=1 sh bootstrap.sh
       - run: .venv/bin/python -m unittest -q
       - name: Demo
         run: |
@@ -57,7 +57,7 @@ jobs:
           python-version: '3.12'
       - run: python guard.py
       - run: python sync_skills.py --check
-      - run: python prepare.py
+      - run: .\bootstrap.ps1 -Standalone
       - run: .\.venv\Scripts\python.exe -m unittest -q
       - name: Windows demo
         run: |
@@ -69,3 +69,14 @@ jobs:
           foreach ($file in 'books.xlsx','tax.ics','profile.json') {
             if (!(Test-Path (Join-Path $folder $file))) {throw "Missing $file"}
           }
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh bootstrap.sh --standalone
+      - run: PIP_NO_INDEX=1 sh bootstrap.sh
+      - run: .venv/bin/python ip.py --dir "$RUNNER_TEMP/demo" demo
+      - run: .venv/bin/python ip.py --dir "$RUNNER_TEMP/demo" calculate
