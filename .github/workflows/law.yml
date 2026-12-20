@@ -6,10 +6,12 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 concurrency: fns-review
 jobs:
   audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -18,7 +20,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
-      - run: python law_watch.py
+      - name: Check publications and notify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python law_watch.py --ci --propose
       - name: Propose baseline update
         env:
           GH_TOKEN: ${{ github.token }}
@@ -40,5 +45,5 @@ jobs:
             git push origin "$branch"
           fi
           if [ -z "$(gh pr list --state open --head "$branch" --json number --jq '.[].number')" ]; then
-            gh pr create --draft --base "$BASE_BRANCH" --head "$branch" --title "Проверка изменений ФНС" --body "Проверьте изменённые URL в sources.json, редакции НК, даты действия и регион. Обновите правила, сроки, XSD и тесты. Запустите CI вручную, удалите ветку после слияния. Смена хеша сама по себе не подтверждает изменение закона."
+            gh pr create --draft --base "$BASE_BRANCH" --head "$branch" --title "Проверка изменений официальных источников" --body "Проверьте изменённые URL в sources.json, редакции НК, даты действия и регион. Обновите правила, сроки, XSD и тесты. Запустите CI вручную, удалите ветку после слияния. Смена хеша сама по себе не подтверждает изменение закона."
           fi

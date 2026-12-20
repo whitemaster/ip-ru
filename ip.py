@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import os
+import sys
 from contextlib import closing
 from datetime import date
 from decimal import Decimal as D
@@ -144,6 +145,21 @@ def main():
         print(profile)
         return
     p = load(profile)
+    if cmd in (
+        "calculate",
+        "calendar",
+        "usn",
+        "notice",
+        "patent",
+        "reduce",
+        "optimize",
+        "xml",
+    ) and not p.get("demo"):
+        from law_watch import local_alert
+
+        warning = local_alert()
+        if warning:
+            print(warning, file=sys.stderr)
     if cmd == "tasks":
         print(dump(tasks.run(folder, p, args)))
         return
