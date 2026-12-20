@@ -1,6 +1,7 @@
 import csv
 import io
 import sqlite3
+from calendar import monthrange
 from datetime import date
 from decimal import ROUND_HALF_UP
 from decimal import Decimal as D
@@ -74,10 +75,12 @@ def connect(folder):
     return db
 
 
-def import_rows(db, rows):
+def import_rows(db, rows, *, registered=None):
     with db:
         for source in rows:
             row = normalize(source)
+            if registered and date.fromisoformat(row["date"]) < registered:
+                raise ValueError("В выписке есть операции до регистрации ИП")
             old = db.execute(
                 "SELECT * FROM entries WHERE id=?", (row["id"],)
             ).fetchone()
@@ -109,16 +112,51 @@ def entries(db, year):
     ]
 
 
+def registration(p):
+    if p.get("deregistration_date") or p.get("closure_date"):
+        raise ValueError("Закрытие ИП требует отдельного расчёта")
+    raw = p.get("registration_date")
+    if raw in (None, ""):
+        if p.get("full_year") is False:
+            raise ValueError("Укажите дату регистрации ИП по ЕГРИП")
+        return None
+    try:
+        registered = date.fromisoformat(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            "Дата регистрации ИП должна быть в формате ГГГГ-ММ-ДД"
+        ) from exc
+    if registered.isoformat() != raw or registered.year > p["year"]:
+        raise ValueError("Проверьте дату регистрации и год профиля")
+    full = registered <= date(p["year"], 1, 1)
+    if p.get("full_year") is not None and p["full_year"] is not full:
+        raise ValueError("Дата регистрации противоречит признаку полного года")
+    return registered
+
+
+def fixed_contributions(year, start):
+    annual = RULES[year][0]
+    if start == date(year, 1, 1):
+        return annual
+    days = monthrange(year, start.month)[1]
+    included = days - start.day + 1
+    # One final rounding, including the day of registration.
+    return (D(annual) * ((12 - start.month) * days + included) / (12 * days)).quantize(
+        D("0.01"), rounding=ROUND_HALF_UP
+    )
+
+
 def calculate(p, rows):
     year = p["year"]
-    fixed, cap, limit = RULES[year]
-    if (
-        any(p[k] is not False for k in ("employees", "vat"))
-        or p["full_year"] is not True
-    ):
-        raise ValueError(
-            "Расчёт требует отдельной проверки персонала, НДС или неполного года"
-        )
+    _, cap, limit = RULES[year]
+    registered = registration(p)
+    if not registered and p.get("full_year") is not True:
+        raise ValueError("Уточните дату регистрации или подтвердите полный год")
+    first = date(year, 1, 1)
+    start_day = max(registered or first, first)
+    fixed = fixed_contributions(year, start_day)
+    if any(p[k] is not False for k in ("employees", "vat")):
+        raise ValueError("Расчёт требует отдельной проверки персонала или НДС")
     income = p["object"] == "income"
     rate = number(p["rate"])
     if p["object"] not in ("income", "net") or not 0 <= rate <= (6 if income else 15):
@@ -129,7 +167,12 @@ def calculate(p, rows):
         if not key or key in ("USN", "?", "OUT") or key in patents:
             raise ValueError("ID патента")
         start, end = map(date.fromisoformat, [item["start"], item["end"]])
-        if not start.year == end.year == year or end < start or not item["due"]:
+        if (
+            not start.year == end.year == year
+            or start < start_day
+            or end < start
+            or not item["due"]
+        ):
             raise ValueError("Период патента")
         if not 0 <= item["deduction"] <= item["cost"] or item["potential_period"] < 0:
             raise ValueError("Вычет ПСН")
@@ -151,7 +194,7 @@ def calculate(p, rows):
     for quarter in range(1, 5):
         for row in rows:
             day = date.fromisoformat(row["date"])
-            if day.year != year:
+            if day < start_day or day.year != year:
                 raise ValueError("Период операции")
             if (day.month - 1) // 3 + 1 != quarter:
                 continue
@@ -203,7 +246,8 @@ def calculate(p, rows):
         raise ValueError("Двойной вычет взносов")
     previous = 0
     for q in quarters:
-        outlay = 0 if income else q["expenses"] + available
+        active = q["period"] * 3 >= start_day.month
+        outlay = 0 if income or not active else q["expenses"] + available
         gross = rub(max(0, q["receipts"] - outlay) * rate / 100)
         minimum = rub(q["receipts"] / 100) if not income and q["period"] == 4 else 0
         deduction = min(gross, rub(available)) if income else 0
@@ -219,6 +263,7 @@ def calculate(p, rows):
         previous = accrued
     return dict(
         year=year,
+        period_start=start_day.isoformat(),
         quarters=quarters,
         actual=totals,
         fixed=fixed,

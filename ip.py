@@ -20,6 +20,7 @@ from ledger import (
     import_rows,
     number,
     read,
+    registration,
 )
 from reports import books, export_xml, fields
 from storage import check_private, default_folder
@@ -55,9 +56,9 @@ def onboarding(profile):
                 result.append(key)
         return result
 
-    calc = missing(
-        "year region object rate employees vat full_year previous_vat_income"
-    )
+    calc = missing("year region object rate employees vat previous_vat_income")
+    if p.get("full_year") is not True and not p.get("registration_date"):
+        calc.append("registration_date")
     if p.get("patents"):
         calc += missing("previous_sales")
     elif p.get("uses_patents") is not False:
@@ -134,6 +135,7 @@ def main():
                 employees=None,
                 vat=None,
                 full_year=None,
+                registration_date=None,
                 previous_sales=None,
                 previous_vat_income=None,
             )
@@ -182,7 +184,11 @@ def main():
     if cmd == "import":
         if not args.files:
             raise ValueError("Нужна выписка")
-        import_rows(db, [row for path in args.files for row in read(path)])
+        import_rows(
+            db,
+            [row for path in args.files for row in read(path)],
+            registered=registration(p),
+        )
     rows = entries(db, p["year"])
     if cmd in ("journal", "import"):
         with (folder / "journal.csv").open(
@@ -241,9 +247,8 @@ def main():
             months[month] = months.get(month, 0) + value
         print(dump(dict(cash=cash, monthly_net=months)))
     else:
-        if any(
-            p[k] is None
-            for k in ("previous_sales", "previous_vat_income", "rate", "object")
+        if (p["patents"] and p.get("previous_sales") is None) or any(
+            p.get(k) is None for k in ("previous_vat_income", "rate", "object")
         ):
             raise ValueError("Заполните профиль")
         if cmd == "optimize":

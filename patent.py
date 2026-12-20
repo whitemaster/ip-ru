@@ -78,7 +78,8 @@ def application(doc, p):
 
 def free_funds(p, r):
     reserved = amount(p["usn_reserved"])
-    total = amount(r["fixed"] + p["extra_used"] + p["prior_extra_used"])
+    # Only whole rubles can be allocated without exceeding the balance.
+    total = amount(int(r["fixed"] + p["extra_used"] + p["prior_extra_used"]))
     if reserved + amount(r["used_psn"]) > total:
         raise ValueError("Взносы уже использованы")
     return total - reserved

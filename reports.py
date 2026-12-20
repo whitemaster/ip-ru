@@ -46,6 +46,8 @@ def books(p, rows, report, path):
             for k in ("year", "name", "inn", "address", "account", "object", "rate")
         ],
     )
+    book["Титул"].append(["Начало расчёта", report["period_start"]])
+    book["Титул"].append(["Фиксированные взносы", report["fixed"]])
     for i, key in enumerate(report["actual"]):
         lines = []
         total = out = Decimal(0)

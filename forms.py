@@ -39,13 +39,16 @@ def declaration(doc, p, r):
     usn = xml.SubElement(doc, "УСН", ОбНал="1" if income else "2")
     q = r["quarters"]
     changes = [str(x["change"]) for x in q]
+    first = (date.fromisoformat(r["period_start"]).month - 1) // 3
+
+    def active_attrs(names, values):
+        return dict(zip(names[first:], values[first:]))
+
     pay = xml.SubElement(
         usn,
         "СумНалПУ_НП" if income else "СумНалПУ_СмНП",
         ОКТМО=p["oktmo"],
-        АвПУКв=changes[0],
-        АвПУУменПг=changes[1],
-        АвПУУмен9м=changes[2],
+        **active_attrs(["АвПУКв", "АвПУУменПг", "АвПУУмен9м"], changes),
     )
     if income:
         pay.set("НалПУУменПер", changes[3])
@@ -66,7 +69,7 @@ def declaration(doc, p, r):
         xml.SubElement(
             calc,
             tag,
-            dict(zip(["СумЗаКв", "СумЗаПг", "СумЗа9м", "СумЗаНалПер"], values)),
+            active_attrs(["СумЗаКв", "СумЗаПг", "СумЗа9м", "СумЗаНалПер"], values),
         )
 
     series("Доход", "receipts")
@@ -78,17 +81,17 @@ def declaration(doc, p, r):
     xml.SubElement(
         calc,
         "Ставка",
-        {
-            k: str(int(number(p["rate"])))
-            for k in ("СтавкаКв", "СтавкаПг", "Ставка9м", "СтавкаНалПер")
-        },
+        active_attrs(
+            ["СтавкаКв", "СтавкаПг", "Ставка9м", "СтавкаНалПер"],
+            [str(int(number(p["rate"])))] * 4,
+        ),
     )
     series("Исчисл", "gross")
     if income:
         series("УменНал", "deduction")
     used = q[-1]["deduction"] if income else rub(r["available_usn"])
     if used:
-        fixed = min(used, max(0, r["fixed"] - r["used_psn"]))
+        fixed = min(used, max(0, rub(r["fixed"] - r["used_psn"])))
         rest = used - fixed
         prior = min(rest, rub(p["prior_extra_used"]))
         xml.SubElement(
@@ -129,6 +132,8 @@ def form(kind, p, r, folder, quarter=1):
         )
         declaration(doc, p, r)
     else:
+        if quarter * 3 < date.fromisoformat(r["period_start"]).month:
+            raise ValueError("Отчётный период закончился до регистрации ИП")
         value = r["quarters"][quarter - 1]["change"]
         if not value:
             raise ValueError("Нулевой аванс. Уточните необходимость корректировки")
