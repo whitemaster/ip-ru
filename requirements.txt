@@ -4,4 +4,4 @@ openpyxl>=3.1,<4
 requests>=2.32,<3
 google-auth-oauthlib>=1.2,<2
 reportlab>=4,<5
-pypdf>=6,<9
+pypdf>=7.4.0,<9
