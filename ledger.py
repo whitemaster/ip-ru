@@ -1,6 +1,9 @@
-import csv, io, sqlite3
+import csv
+import io
+import sqlite3
 from datetime import date
-from decimal import Decimal as D, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP
+from decimal import Decimal as D
 
 from openpyxl import load_workbook
 

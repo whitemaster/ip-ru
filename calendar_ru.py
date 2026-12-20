@@ -1,10 +1,11 @@
 """Календарь расчётов ИП. Даты патентов берутся из выданных документов."""
 
-from datetime import date, datetime, timedelta, timezone
 import os
-from uuid import uuid5, NAMESPACE_URL
-from icalendar import Alarm, Calendar, Event
+from datetime import date, datetime, timedelta, timezone
+from uuid import NAMESPACE_URL, uuid5
+
 import requests
+from icalendar import Alarm, Calendar, Event
 
 
 def deadlines(profile):
@@ -14,25 +15,27 @@ def deadlines(profile):
             while notice.weekday() > 4:
                 notice += timedelta(days=1)
             if month == 4:
-                yield notice, f"УСН • декларация ИП за {year-1}"
-                yield date(year, 4, 28), f"УСН • доплата за {year-1}, если есть"
+                yield notice, f"УСН • декларация ИП за {year - 1}"
+                yield date(year, 4, 28), f"УСН • доплата за {year - 1}, если есть"
             period = {4: "I квартал", 7: "полугодие", 10: "9 месяцев"}[month]
             yield notice, f"УСН • проверить уведомление за {period}"
             yield date(year, month, 28), f"УСН • аванс за {period}, если есть"
-        yield date(year, 7, 1), f"ИП • допвзнос 1% за {year-1}, если есть"
+        yield date(year, 7, 1), f"ИП • допвзнос 1% за {year - 1}, если есть"
         yield date(year, 12, 28), f"ИП • фиксированные взносы за {year}"
         yield date(year, 12, 1), "ПСН • проверить лимит и заявление на следующий год"
         if not any(x["end"].startswith(str(year)) for x in profile.get("patents", [])):
-            yield date(
-                year, 12, 28
-            ), "ПСН • проверить остаток по патентам до 31 декабря"
+            yield (
+                date(year, 12, 28),
+                "ПСН • проверить остаток по патентам до 31 декабря",
+            )
         for month in range(1, 13):
             yield date(year, month, 15), "ИП • сверить ЕНС, выписки, лимиты ПСН и НДС"
     for index, patent in enumerate(profile.get("patents", []), 1):
         for due in patent["due"]:
-            yield date.fromisoformat(
-                due
-            ), f"ПСН • проверить остаток по патенту №{index} в профиле"
+            yield (
+                date.fromisoformat(due),
+                f"ПСН • проверить остаток по патенту №{index} в профиле",
+            )
     for row in profile.get("events", []):
         yield date.fromisoformat(row["date"]), row["title"]
 

@@ -1,16 +1,19 @@
 """Patent drafts for a registered sole proprietor signing personally."""
 
+import os
+import re
 from copy import deepcopy
 from datetime import date
 from uuid import uuid4
-import os, re
+
 from lxml import etree as xml
-from ledger import calculate, number
-from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.utils import simpleSplit
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.lib.utils import simpleSplit
+from reportlab.pdfgen.canvas import Canvas
+
+from ledger import calculate, number
 
 
 def digits(value, n):

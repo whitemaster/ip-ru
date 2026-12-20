@@ -1,9 +1,11 @@
 from datetime import date
-from uuid import uuid4
-from lxml import etree as xml
-from ledger import rub, number
 from hashlib import sha256
 from pathlib import Path
+from uuid import uuid4
+
+from lxml import etree as xml
+
+from ledger import number, rub
 
 SCHEMAS = {
     "usn": (

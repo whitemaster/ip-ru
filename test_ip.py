@@ -1,23 +1,25 @@
 import unittest
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+
+from icalendar import Calendar
+from lxml import etree
+from openpyxl import load_workbook
+
 from ip import (
-    load,
     Path,
-    date,
-    generate,
-    connect,
-    entries,
-    import_rows,
-    read,
-    calculate,
     books,
+    calculate,
+    connect,
+    date,
+    entries,
     export_xml,
     fields,
+    generate,
+    import_rows,
+    load,
+    read,
 )
-from icalendar import Calendar
-from openpyxl import load_workbook
-from lxml import etree
 
 
 class Demo(unittest.TestCase):
