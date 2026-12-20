@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from tempfile import mkdtemp
 from zipfile import ZipFile
+
 from lxml import etree
 from pypdf import PdfReader
 
@@ -90,13 +91,16 @@ def extract(path, warnings):
                         f"{part} содержит правки или графику. Сверьте отображаемую версию."
                     )
                 for n, para in enumerate(root.iter(ns + "p"), 1):
-                    yield f"{Path(part).stem} ¶{n}", "".join(
-                        t.text or ""
-                        for t in para.iter(ns + "t")
-                        if not any(
-                            a.tag in (ns + "del", ns + "moveFrom")
-                            for a in t.iterancestors()
-                        )
+                    yield (
+                        f"{Path(part).stem} ¶{n}",
+                        "".join(
+                            t.text or ""
+                            for t in para.iter(ns + "t")
+                            if not any(
+                                a.tag in (ns + "del", ns + "moveFrom")
+                                for a in t.iterancestors()
+                            )
+                        ),
                     )
     elif suffix in (".txt", ".md"):
         yield "текст", path.read_text(encoding="utf-8-sig")

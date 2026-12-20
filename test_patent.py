@@ -1,6 +1,7 @@
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-from ip import Path, read, load, calculate
+
+from ip import Path, calculate, load, read
 from patent import draft, optimize, xml
 
 

@@ -3,7 +3,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from zipfile import ZipFile
+
 from reportlab.pdfgen.canvas import Canvas
+
 from contract_review import review
 
 

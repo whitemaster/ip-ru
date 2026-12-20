@@ -1,9 +1,14 @@
 """Detect changes in official public sources. Never load a taxpayer profile."""
 
-import hashlib, json, re, concurrent.futures
+import concurrent.futures
+import hashlib
+import json
+import re
 from pathlib import Path
+
 import requests
 from lxml import html
+
 from forms import BASE, SCHEMAS
 
 SOURCES = {
