@@ -171,7 +171,12 @@ def optimize(p, rows):
 
 
 def preview(path, title, knd, lines):
-    font = os.environ.get("IP_FONT", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+    default_font = (
+        os.path.join(os.environ["SystemRoot"], "Fonts", "arial.ttf")
+        if os.name == "nt"
+        else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    )
+    font = os.environ.get("IP_FONT", default_font)
     pdfmetrics.registerFont(TTFont("Body", font))
     canvas = Canvas(str(path), pagesize=A4)
 

@@ -53,3 +53,6 @@
 !/.github/ISSUE_TEMPLATE/feature.md
 !/prepare.py
 !/test_onboarding.py
+
+!/storage.py
+!/.gitattributes

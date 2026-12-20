@@ -43,3 +43,29 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install pip-audit==2.10.1
       - run: pip-audit -r requirements.txt
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python guard.py
+      - run: python sync_skills.py --check
+      - run: python prepare.py
+      - run: .\.venv\Scripts\python.exe -m unittest -q
+      - name: Windows demo
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP 'Учебный профиль'
+          foreach ($command in 'demo','onboard','calculate','books','calendar') {
+            & .\.venv\Scripts\python.exe ip.py --dir $folder $command --start 2026-12-19
+            if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          }
+          foreach ($file in 'books.xlsx','tax.ics','profile.json') {
+            if (!(Test-Path (Join-Path $folder $file))) {throw "Missing $file"}
+          }

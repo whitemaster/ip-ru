@@ -1,4 +1,5 @@
 import io
+import os
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -57,6 +58,13 @@ class FirstRun(unittest.TestCase):
         self.assertIn("previous_sales", state["calculate"])
         self.assertNotIn("office", state["patent"])
         self.assertIn("office", state["usn"])
+
+    @unittest.skipUnless(os.name == "nt", "Windows NTFS")
+    def test_inherited_acl(self):
+        self.folder.mkdir()
+        with self.assertRaises(ValueError):
+            self.run_command("init")
+        self.assertFalse(self.profile.exists())
 
     def test_demo(self):
         self.run_command("demo")

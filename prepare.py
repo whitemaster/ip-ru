@@ -9,12 +9,14 @@ from pathlib import Path
 def main():
     root = Path(__file__).resolve().parent
     env = root / ".venv"
-    python = env / "bin/python"
-    if sys.platform == "win32":
-        raise SystemExit("Для работы с защищённой папкой нужны Linux или macOS.")
+    python = env / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
     if sys.version_info < (3, 12):
         raise SystemExit("Нужен Python 3.12 или новее.")
-    if env.is_symlink() or (env.exists() and not (env / "pyvenv.cfg").is_file()):
+    if (
+        env.is_symlink()
+        or env.is_junction()
+        or (env.exists() and not (env / "pyvenv.cfg").is_file())
+    ):
         raise SystemExit(
             "Проверьте существующий каталог .venv. Он оставлен без изменений."
         )

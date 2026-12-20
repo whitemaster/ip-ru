@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import os
+from contextlib import closing
 from datetime import date
 from decimal import Decimal as D
 from pathlib import Path
@@ -19,6 +20,7 @@ from ledger import (
     read,
 )
 from reports import books, export_xml, fields
+from storage import check_private, default_folder
 
 
 def load(path):
@@ -77,7 +79,7 @@ def main():
     parser.add_argument(
         "--dir",
         type=Path,
-        default=Path.home() / ".local" / "share" / "ip-ru" / "default",
+        default=default_folder(),
     )
     parser.add_argument(
         "command",
@@ -98,8 +100,7 @@ def main():
         (d / ".git").exists() for d in (folder, *folder.parents)
     ):
         raise ValueError("Хранилище должно быть вне Git")
-    if folder.exists() and folder.stat().st_mode & 0o077:
-        raise ValueError("Требуется отдельный закрытый каталог 0700")
+    check_private(folder, create=args.command in ("init", "demo", "review"))
     profile = folder / "profile.json"
     cmd = args.command
     if cmd == "onboard":
@@ -113,7 +114,6 @@ def main():
         print(review(args.files, folder, args.role, args.goal))
         return
     if cmd in ("init", "demo"):
-        folder.mkdir(exist_ok=True, parents=True)
         if profile.exists() or (folder / "ledger.sqlite").exists():
             raise ValueError("Профиль уже есть")
         examples = Path(__file__).parent / "examples"
@@ -136,7 +136,8 @@ def main():
             )
         else:
             p["demo"] = True
-            import_rows(connect(folder), read(examples / "demo.csv"))
+            with closing(connect(folder)) as db:
+                import_rows(db, read(examples / "demo.csv"))
         write(profile, p)
         print(profile)
         return
