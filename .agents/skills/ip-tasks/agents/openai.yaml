@@ -1,0 +1,6 @@
+interface:
+  display_name: "Задачи ИП"
+  short_description: "Открытые задачи ИП и результаты приёма отчётности ФНС"
+  default_prompt: "Покажи текущие задачи ИП и отчёты, по которым ждём ответ ФНС."
+policy:
+  allow_implicit_invocation: true

@@ -8,6 +8,7 @@ from decimal import Decimal as D
 from pathlib import Path
 from uuid import uuid4
 
+import tasks
 from calendar_ru import generate, publish_google
 from ledger import (
     FIELDS,
@@ -83,7 +84,7 @@ def main():
     )
     parser.add_argument(
         "command",
-        choices="onboard review patent reduce optimize init demo import journal ens reconcile calculate books calendar xml usn notice finance".split(),
+        choices="tasks onboard review patent reduce optimize init demo import journal ens reconcile calculate books calendar xml usn notice finance".split(),
     )
     parser.add_argument("files", nargs="*", type=Path)
     parser.add_argument("--year", type=int, choices=sorted(RULES))
@@ -94,6 +95,7 @@ def main():
     parser.add_argument("--quarter", type=int, choices=[1, 2, 3])
     parser.add_argument("--role", choices=("supplier", "buyer", "unknown", "other"))
     parser.add_argument("--goal", action="append")
+    tasks.add_options(parser)
     args = parser.parse_args()
     folder = args.dir.expanduser().resolve()
     if folder.is_relative_to(Path(__file__).resolve().parent) or any(
@@ -142,6 +144,9 @@ def main():
         print(profile)
         return
     p = load(profile)
+    if cmd == "tasks":
+        print(dump(tasks.run(folder, p, args)))
+        return
     if cmd == "patent":
         from patent import draft
 
